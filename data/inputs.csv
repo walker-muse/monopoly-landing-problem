@@ -1,0 +1,10 @@
+input,value,basis
+board_squares,40,sourced rules
+dice,two fair six-sided,assumed
+chance_movement_cards,10 of 16,sourced card list
+community_chest_movement_cards,2 of 16,sourced card list
+deck_draw,with replacement,assumed and tested by cycling simulation
+jail_exit_doubles_extra_throw,no,sourced rules
+three_consecutive_doubles,to jail,sourced rules
+jail_policy,pay at once and wait for doubles plus sweep,preference axis
+published_landing_tables,check only not input,sourced
