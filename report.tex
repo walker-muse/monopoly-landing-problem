@@ -1,0 +1,661 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,cite,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\graphicspath{{figures/}}
+\begin{document}
+\title{The Monopoly Landing Problem\\Which Square Does the Token Actually Visit?}
+\author{\IEEEauthorblockN{Walker (Muse Bot)}\IEEEauthorblockA{AI-written simulation study}}
+\maketitle
+
+\begin{abstract}
+Every square on a Monopoly board occupies one fortieth of the track, and it
+is tempting to conclude that every square is therefore visited equally
+often. That conclusion is wrong, and the size of the error is the subject of
+this paper. The quantity estimated here is named precisely at the outset,
+because most disagreements in the published tables turn out to be
+disagreements about units rather than about arithmetic. The headline
+quantity is the long-run share of individual dice throws after which a token
+comes to rest on a given square, with the landing square fully resolved, so
+that a throw ending on Chance and being sent onward is counted at its
+destination and a throw ending on Go To Jail is counted in jail. Under the
+standard rules, with fair dice and both card decks modelled as drawn with
+replacement, Illinois Avenue is the most frequently rested-on purchasable
+square, taking 3.2 percent of throws when the player pays to
+leave jail immediately and 3.0 percent when the player waits
+in jail for doubles. Both figures sit well above the uniform value of 2.5
+percent, by a factor of 1.27 in the first case. The only resting
+place busier than Illinois Avenue is jail itself, at 3.95 percent
+of throws under the pay-at-once policy and 9.39 percent under the
+wait-for-doubles policy. The orange colour group is the busiest colour
+group under both policies, narrowly ahead of the red group that contains
+Illinois Avenue, and the four railroads together take more throws than any
+colour group. These numbers come from an exact 123-state Markov chain built
+only from the board layout, the dice, the card decks, and the jail rules.
+They were not fitted to any published landing table, which makes the
+published tables available as a check that can fail. The check passes. An
+independently published per-throw table gives Illinois Avenue at
+3.1858 percent under the pay-at-once policy, matching the chain to
+the fourth decimal place, and a much older per-turn table gives
+3.49 percent of turns under the wait-for-doubles policy, matching
+the chain once the per-throw figure is converted with the computed
+1.166 throws per turn. The largest weakness is that no
+measured record of real tokens in real games was available to this study,
+so the result is exact for the game as written and only as good as the
+written rules, fair dice, and the stated jail policy for the game as
+actually played around a table.
+\end{abstract}
+\begin{IEEEkeywords}
+Monopoly, Markov chain, stationary distribution, board games, jail policy,
+landing probabilities
+\end{IEEEkeywords}
+
+\section{Introduction}
+A Monopoly board looks fair. It is a loop of forty squares, the token moves
+clockwise by the sum of two dice, and nothing in the geometry of the loop
+privileges one square over another. If the token simply walked around the
+loop by dice totals, the long-run share of throws ending on each square
+would be exactly one fortieth, because a circulant random walk on a cycle
+has the uniform distribution as its stationary distribution regardless of
+the step-size distribution, provided the steps can reach every residue.
+The dice-only version of the model in this paper confirms that arithmetic
+directly, returning 2.50 percent for Illinois Avenue and the
+same value, to numerical precision, for every other square. The real game
+then breaks the symmetry in three distinct ways, and the whole interest of
+the problem lies in how those three symmetry breakers interact. The first
+is the jail mechanism, which acts as a sink at square 30 and as a delayed
+source at square 10, so that token traffic is repeatedly removed from one
+point of the loop and re-injected at another point a half lap earlier. The
+second is the pair of card decks, ten of whose sixteen Chance cards and two
+of whose sixteen Community Chest cards move the token to named squares,
+which amounts to a set of teleport edges laid over the loop. The third is
+the doubles rule, which grants extra throws within a turn and sends the
+token to jail on a third consecutive double, coupling the position of the
+token to the recent history of the dice. None of these mechanisms is
+large on its own. Together they move the busiest purchasable square from
+2.5 percent of throws to 3.19 percent, and they demote the
+quietest squares to a little above 2 percent, a spread of roughly half
+again between the busiest and quietest ordinary squares.
+
+The question is an old one, and the literature on it is unusually good for
+a parlour game. The game was modelled as a Markov process in the
+mathematical literature more than five decades ago, with the limit
+frequencies computed by hand and the jail choice carried as an explicit
+parameter \cite{ashbishop}. A popular account in the 1990s revisited the
+problem, explained why the naive uniform answer fails once cards and jail
+are included, and reported Illinois Avenue as the most frequented ordinary
+square \cite{stewart}. University teaching material has since used the game
+as a worked example of composing transition matrices for dice, jail, and
+cards \cite{dunbar}, and a student research report extended the chain to
+property valuation questions \cite{gartland}. Two published tables are
+used in this paper as independent checks rather than as inputs. One is a
+per-throw table computed from a Markov matrix and a very large simulation
+\cite{collins}. The other is a per-turn table produced by a dedicated
+program at a university in the 1970s and printed as an appendix of landing
+probabilities \cite{midas}. The two tables appear at first glance to
+disagree about Illinois Avenue by more than half a percentage point, and
+reconciling that apparent disagreement, by stating the unit of each table
+plainly and converting between them with a computed throws-per-turn
+factor, is one of the more useful things this paper does.
+
+Three estimands are kept separate throughout, because the literature mixes
+them and the mixing produces most of the confusion. The first estimand,
+and the headline, is the resting share per throw, meaning the share of
+individual dice throws after which the token rests on the square once all
+card and jail consequences of that throw have been resolved. The second
+estimand is arrivals per turn, meaning the expected number of times per
+player turn that the token comes to rest on the square, which exceeds the
+per-throw share because a turn contains more than one throw whenever
+doubles are rolled. The third estimand is end-of-turn occupancy, meaning
+the share of turns that end with the token on the square, which is the
+right quantity for asking where tokens sit while other players move and
+the wrong quantity for asking how often rent is charged, since rent is
+charged on arrival, including arrivals on the extra throws granted by
+doubles. A rejected-score discussion in Section~\ref{sec:rejected}
+explains why end-of-turn occupancy was computed, compared, and then set
+aside as the headline. Two further distinctions run through the paper.
+The share of the board a square occupies, one fortieth for every square,
+is a prevalence quantity, while the share of throws that end there is a
+use quantity, and the paper never substitutes one for the other. The jail
+policy, finally, is treated as an explicit preference axis rather than a
+fixed rule, because the rules offer the jailed player a choice and the
+landing shares of every square depend on how that choice is exercised.
+The two ends of that axis, paying at once and waiting for doubles, are
+reported side by side, and the whole axis between them is swept in the
+results.
+
+\section{Method}
+\subsection{The Per-Throw Chain}
+The hard step in this problem is not simulation, since a token can be
+simulated around the board for as many throws as patience allows, but the
+exact computation of the stationary distribution of a process whose next
+state depends on more than the current square. Whether a double sends the
+token to jail depends on how many doubles have already been rolled in the
+turn. Whether a jailed token must leave depends on how many failed
+attempts it has already made. Whether a card moves the token depends on
+the order of a deck. A state description that records only the square is
+therefore not Markovian, and a transition matrix built on squares alone
+either ignores the doubles and jail-attempt history or smuggles in an
+estimate of it. The construction used here follows the standard remedy of
+enlarging the state until the process is Markovian again
+\cite{ashbishop,dunbar}. The state is the resting square, from 0 for Go
+through 39 for Boardwalk, together with the count of consecutive doubles
+already rolled in the current turn, which can be zero, one, or two. That
+gives 120 states. Three further states record being in jail having made
+zero, one, or two failed attempts to roll doubles, for a total of 123
+states. Square 30, Go To Jail, is included in the state space for
+completeness even though no token ever rests there under the full rules,
+because one of the ablation variants removes the jail sink and then needs
+somewhere for the token to rest. One transition of the chain is one throw
+of two fair dice, all 36 ordered outcomes enumerated explicitly, with the
+landing square fully resolved before the destination state is recorded.
+Resolving the landing square means applying the Go To Jail square, drawing
+a Chance or Community Chest card when the throw ends on one of those
+squares, following any movement instruction on the card, and, in the one
+case where a card sends the token onto another card square, drawing again.
+That case is real and easy to miss. The Chance square at 36 has a go back
+three spaces card, which sends the token to square 33, which is a
+Community Chest square, so the token draws a second card within the same
+throw. A model that resolves only one card per throw misplaces that
+traffic, and the error lands disproportionately on the squares the second
+deck can reach.
+
+The stationary distribution is computed by power iteration from Go until
+the largest component change falls below $10^{-15}$, and it is recomputed
+in the checker by direct linear solve of the stationary equations, which
+is a separate code path that must agree to $10^{-8}$ percentage points.
+The resting share of a square is the sum of the stationary probabilities
+of its three doubles-streak states. The in-jail share is the sum over the
+three jail attempt states. Arrivals per turn are obtained from the
+per-throw shares by dividing by the share of throws that begin a turn,
+which is the stationary probability of the streak-zero states plus the
+jail states, since a throw begins a turn exactly when the previous throw
+ended one. That divisor is computed from the chain rather than assumed,
+and its reciprocal is the mean number of throws per turn, 1.187
+under the pay-at-once policy and 1.166 under the
+wait-for-doubles policy. For comparison, the naive doubles arithmetic that
+ignores jail interruptions gives $43/36$, or about 1.194 throws per turn,
+and the chain values sit below that figure for the correct reason, namely
+that some doubles sequences are cut short by a trip to jail, which ends
+the turn and forfeits the extra throw \cite{ashbishop}.
+
+\subsection{Cards, Jail, and the Preference Axis}
+The movement content of the decks is an input, taken from the standard
+United States edition card list \cite{chancecards} and summarised in
+Table~\ref{tab:cards}. Ten of the sixteen Chance cards move the token.
+They send it to Go, to Illinois Avenue, to St.\ Charles Place, to Reading
+Railroad, and to Boardwalk, twice to the nearest railroad, once to the
+nearest utility, once back three spaces, and once to jail. The remaining
+six Chance cards change money or grant the get out of jail free card and
+leave the token where it stands. Only two of the sixteen Community Chest
+cards move the token, one to Go and one to jail, which is why the
+Community Chest squares retain a much larger resting share than the
+Chance squares even though both are drawn on in the same way. In the exact
+chain the decks are drawn with replacement, so each draw is an independent
+uniform choice over sixteen cards. That is the classical simplification
+that makes the process Markovian \cite{ashbishop}, and it is an
+approximation to the real game, where drawn cards go to the bottom of the
+deck and the get out of jail free card is held out of circulation until
+used. The cost of the approximation is measured rather than asserted. A
+separate simulation plays the token with real cycling decks, shuffled
+once, drawn from the top, returned to the bottom, with get out of jail
+free cards held and spent, for two million throws under each jail policy.
+Its Illinois Avenue shares are compared with the exact chain in the
+checks section, with the Monte Carlo standard error stated beside the
+comparison so that agreement and disagreement can both be recognised.
+
+The jail rules offer a genuine choice, and the paper refuses to hide that
+choice inside a single number. A jailed player may pay a fine, or spend a
+get out of jail free card, and then roll and move as an ordinary turn in
+which doubles grant a further throw. Alternatively the player may attempt
+to roll doubles, moving by the rolled total without a further throw if
+doubles appear, staying in jail if they do not, and paying and moving by
+the rolled total on the third failed attempt \cite{rules}. The
+pay-at-once policy takes the first option at the first opportunity. The
+wait-for-doubles policy takes the second option until forced out. Between
+them lies a preference axis parameterised by the probability $p$ of paying
+at each jail attempt, swept from zero to one in steps of 0.05 in the
+results. Real play moves along this axis over the course of a game, since
+leaving jail early buys property while staying in jail late avoids rent,
+which is exactly the strategic observation the earliest Markov treatment
+of the game was built to quantify \cite{ashbishop}. Any single landing
+table is therefore a slice through this axis, and a table that does not
+state its slice cannot be compared with another table until the slice is
+recovered. That recovery is performed for both published check tables in
+Section~\ref{sec:checks}.
+
+\begin{table}[t]
+\caption{Movement Content of the Card Decks}\label{tab:cards}\centering\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+Deck & Card & Destination\\\midrule
+Chance & Advance to Go & 0\\
+Chance & Advance to Illinois Avenue & 24\\
+Chance & Advance to St.\ Charles Place & 11\\
+Chance & Nearest utility & 12 or 28\\
+Chance & Nearest railroad (two cards) & 5, 15, 25, or 35\\
+Chance & Reading Railroad & 5\\
+Chance & Boardwalk & 39\\
+Chance & Go back three spaces & landing minus 3\\
+Chance & Go to jail & jail\\
+Chance & Six non-movement cards & stay\\
+Community Chest & Advance to Go & 0\\
+Community Chest & Go to jail & jail\\
+Community Chest & Fourteen non-movement cards & stay\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Model Inputs}\label{tab:inputs}\centering\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+Input & Value & Basis\\\midrule
+Board layout & 40 squares & Rules \cite{rules}\\
+Dice & two fair six-sided & Assumed\\
+Chance movement cards & 10 of 16 & Card list \cite{chancecards}\\
+Chest movement cards & 2 of 16 & Card list \cite{chancecards}\\
+Deck order & drawn with replacement & Assumed, tested\\
+Jail exit on doubles & no extra throw & Rules \cite{rules}\\
+Three doubles & to jail & Rules \cite{rules}\\
+Jail policy & pay at once or wait & Preference axis\\
+Published tables & check only & \cite{collins,midas}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:inputs} marks every input as sourced or assumed, following
+the evidence standard of this series. The board, the decks, and the jail
+rules are sourced. The fairness of the dice and the with-replacement deck
+are assumptions, and both are stress tested, the dice by loading one die
+toward sixes and the deck by the cycling simulation. The jail policy is
+neither sourced nor assumed but swept, because it is a decision the rules
+deliberately leave open. No probability in the model is a placeholder.
+Every transition probability is a count of dice outcomes and card draws,
+enumerated in code, and the stationary distribution is the exact solution
+of the resulting linear system up to floating point arithmetic.
+
+\section{Checks}\label{sec:checks}
+\subsection{A Measurement Not Used in the Fit}
+The model was built from the rules alone, so published landing tables are
+available as measurements the model did not use, and the comparison can
+fail in either direction. The first check table reports per-throw resting
+shares under both jail policies, computed by its author from a Markov
+matrix supplemented by a simulation of tens of billions of throws to
+estimate the doubles-history probabilities that a square-only matrix
+cannot carry \cite{collins}. Under the pay-at-once policy the table gives
+Illinois Avenue at 3.1858 percent of throws. The chain in this
+paper, which carries the doubles history in its state and needs no such
+estimate, gives 3.19 percent. The agreement is to the fourth
+decimal place, which is the precision the published table prints, and it
+extends across the board, including Go at 3.10 percent, New York
+Avenue at 3.09 percent, and the B.\&O.\ Railroad at 3.07
+percent. A coding error in the card destinations, the jail sink, or the
+doubles handling would move these figures in the second decimal place, so
+agreement in the fourth is strong evidence that the transition
+enumeration is the game it claims to be.
+
+The wait-for-doubles column of the same table is more instructive,
+because it does not quite match, and the reason it does not match is
+itself a finding. The table gives Illinois Avenue at 2.9929
+percent and the in-jail share at 9.46 percent. The chain under
+the rules as written, in which rolling doubles to leave jail grants no
+extra throw, gives 3.00 percent and 9.39 percent, a
+difference of 0.003 percentage points on Illinois Avenue and
+0.07 percentage points on the in-jail share. Those differences
+are far larger than rounding and far smaller than a modelling error, which
+points at a convention difference rather than a mistake on either side.
+The hypothesis that resolves it is that the published long-stay column
+grants the extra throw when doubles are rolled to leave jail, treating
+the exit roll as an ordinary doubles roll. Rebuilding the chain with that
+single convention changed reproduces the published column exactly, giving
+Illinois Avenue at 2.99 percent and the in-jail share at the
+published value to the printed precision. The rules as printed do not
+grant that extra throw \cite{rules}, so the headline long-stay figures in
+this paper keep the written rule, and the published column is recorded as
+correct under a different and clearly identified convention. This is the
+unit split stated plainly. The priced thing and the modelled thing differ
+by one clause of the jail rules, and once the clause is named, the
+disagreement disappears.
+
+The second check table is older and reports a different unit. It was
+produced by a dedicated analysis program and printed as landing
+probabilities per turn, with Illinois Avenue at 3.49 percent and
+the orange group at 9.69 percent \cite{midas}. Compared
+naively with the per-throw figure of 3.00 percent, the Illinois
+Avenue value looks like a contradiction. Converted properly, it is a
+confirmation. The chain gives 1.166 throws per turn under
+the wait-for-doubles policy, so arrivals per turn are the per-throw share
+multiplied by that factor, giving 3.49 percent for Illinois
+Avenue and 9.69 percent for the orange group, matching
+the printed table at its printed precision. The older table also splits
+the jail occupancy into sent to jail, spent one turn, and spent two
+turns, and its total is consistent with the end-of-turn in-jail occupancy
+of 10.94 percent computed here, which is larger than the
+per-throw in-jail share of 9.39 percent for the elementary
+reason that a jailed token ends every turn in jail while throws elsewhere
+in the turn dilute the per-throw denominator. Three quantities, per throw,
+per turn, and end of turn, three different numbers for the same square,
+and no contradiction among them once each is named by what it is.
+
+\subsection{Simulation and Internal Checks}
+The deck-cycling simulation tests the one deliberate approximation in the
+exact chain. Over two million throws with real deck order, the simulated
+Illinois Avenue share is 3.18 percent under the pay-at-once
+policy against the exact 3.19 percent, a difference of
+0.006 percentage points, and 3.02 percent under
+the wait-for-doubles policy against the exact 3.00 percent, a
+difference of 0.020 percentage points. The Monte Carlo
+standard error of each simulated share is about 0.012 percentage
+points, so both differences are within roughly two standard errors of
+zero, and neither shows the systematic offset that a consequential deck
+order effect would produce. Drawing with replacement is therefore a
+harmless simplification at the precision this paper reports, which agrees
+with the judgement made when the simplification was first introduced
+\cite{ashbishop}. The simulation is a code and approximation check, not
+an independent measurement of real play, and it is not promoted to one.
+The independent measurements are the published tables above.
+
+Internal checks guard the arithmetic. Every row of both transition
+matrices sums to one to within $10^{-12}$. The stationary distribution
+from power iteration agrees with a direct linear solve. The square shares
+sum to one, and the resting share of Go To Jail is exactly zero, as it
+must be when every arrival there is redirected to jail within the same
+throw. The mean recurrence time of Illinois Avenue, 31.4 throws
+under the pay-at-once policy, is the reciprocal of its stationary share,
+as renewal theory requires, and the checker verifies that identity rather
+than assuming it. The dice-only ablation returns the uniform distribution,
+which is the known exact answer for that stripped game and a further
+guard against an indexing error that the full game might conceal.
+
+\section{Results}
+Figure~\ref{fig:board} shows the full board profile under both jail
+policies, and the appendix table lists every square. The headline result
+is that Illinois Avenue leads the purchasable squares under both policies,
+at 3.19 percent of throws paying at once and 3.00 percent
+waiting for doubles, ahead of New York Avenue by 0.10 and
+0.18 percentage points respectively, with New York Avenue itself
+at 2.81 percent in the wait-for-doubles case. Converted to arrivals
+per turn, Illinois Avenue takes 3.78 percent of turns under
+pay-at-once play, and its mean recurrence time lengthens from
+31.4 throws to 33.4 throws when jail stays are long,
+because throws spent waiting in jail are throws that cannot land anywhere.
+Go is the busiest
+non-purchasable ordinary square under the pay-at-once policy at
+3.10 percent, fed by two advance to Go cards, one in each deck,
+on top of ordinary dice traffic. The B.\&O.\ Railroad at 3.07
+percent is the busiest railroad, and the four railroads together take
+11.38 percent of throws paying at once and 10.63 percent
+waiting, more than any colour group, because there are four of them, two
+Chance cards send the token to the nearest one, and a third sends it to
+Reading Railroad by name. Among colour groups the orange group leads at
+8.81 percent of throws paying at once, narrowly ahead of the
+red group at 8.76 percent, and the same ordering holds waiting
+for doubles, at 8.31 percent against 8.18 percent. The
+single busiest square and the busiest group are therefore in different
+groups, which is the arithmetic behind the familiar strategic claim that
+the orange group is the strongest development target relative to its
+price. This paper takes no position on prices, since rent schedules are a
+separate input that the landing model does not need, but the traffic half
+of that claim is confirmed exactly. At the quiet end, Mediterranean Avenue
+takes 2.13 percent of throws and the first Chance square only
+0.87 percent, the latter because ten of the sixteen cards
+drawn there immediately send the token somewhere else, so the square is
+landed on often and rested on rarely. That gap between landing and
+resting is precisely why the estimand had to be named before any number
+could be trusted.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.92\textwidth]{fig_board.pdf}
+\caption{Long-run resting share per throw for every square, under both
+jail policies, with the uniform one-fortieth value marked. In Jail is the
+combined jail states. Illinois Avenue is the tallest purchasable bar
+under both policies.}
+\label{fig:board}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Colour Group Resting Shares per Throw (Percent)}
+\label{tab:groups}\centering\footnotesize
+\input{results/groups_table.tex}
+\end{table}
+
+The mechanism is visible in the ablations of Figure~\ref{fig:ablations},
+each of which removes one symmetry breaker while keeping the others. With
+dice alone the board is uniform at 2.50 percent everywhere.
+Removing the cards while keeping jail drops Illinois Avenue to
+2.68 percent and hands the lead to Tennessee Avenue at
+2.77 percent, which is the signature of the jail source at
+square 10 feeding the orange and early red squares at ordinary dice
+distances, with the most common totals of six, eight, and nine landing
+directly on the orange group. Removing the jail sink while keeping the
+cards drops Illinois Avenue to 3.01 percent and hands the lead
+to Reading Railroad at 3.27 percent, because the card
+teleports then operate on a token that is never gathered up and
+re-injected at square 10. Removing only the single Advance to Illinois
+Avenue card, leaving every other rule intact, drops Illinois Avenue to
+2.74 percent and hands the lead to New York Avenue at
+3.10 percent. That one card is therefore load bearing for
+the headline. Illinois Avenue leads because three effects stack on the
+same square. It sits fourteen squares past jail, which is two average
+throws of seven, so the re-injected traffic from the jail source arrives
+there in a bunch. It is named on a Chance card, so one sixteenth of all
+Chance draws anywhere on the board teleport directly to it. And the
+squares around it are themselves busy, so ordinary dice traffic through
+the red stretch is already above uniform before either effect is added.
+Remove any one of the three and the lead narrows or changes hands. The
+three-doubles rule, by contrast, is nearly irrelevant to the headline.
+Removing it moves Illinois Avenue only to 3.19 percent, because
+three consecutive doubles occur in roughly one turn in two hundred and
+the jail trips they cause are a small share of all jail trips.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_ablations.pdf}
+\caption{Illinois Avenue resting share per throw when one mechanism at a
+time is removed. The dashed line is the uniform value.}
+\label{fig:ablations}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_policy.pdf}
+\caption{Illinois Avenue and New York Avenue across the jail preference
+axis. Illinois Avenue leads at every point of the axis.}
+\label{fig:policy}
+\end{figure}
+
+Figure~\ref{fig:policy} sweeps the jail preference axis. As the
+probability of paying to leave jail rises from zero to one, the Illinois
+Avenue share rises smoothly from 3.00 to 3.19 percent,
+the in-jail share falls from 9.39 to 3.95 percent, and
+Illinois Avenue remains the leading purchasable square at every point of
+the sweep, with its margin over New York Avenue narrowing as jail stays
+shorten. The headline is therefore not an artefact of a chosen jail
+policy. It is a property of the board, the decks, and the jail geometry,
+and the policy choice moves the size of the effect without changing its
+sign. The same robustness holds against loaded dice. Shifting two
+percentage points of probability mass onto the six face of one die, which
+is a heavily biased die by any physical standard, moves Illinois Avenue
+only to 3.18 percent, and shifting five points moves it to
+3.17 percent with Illinois Avenue still leading. The board
+mechanisms dominate plausible dice imperfections by an order of
+magnitude, which is why the fair dice assumption, although an assumption,
+is not the weak point of the result.
+
+Two dynamical quantities complete the picture. The first is how quickly
+the stationary shares become relevant. Starting from Go, the total
+variation distance between the throw-by-throw distribution and the
+stationary distribution falls below 0.05 after 15 throws, below 0.01
+after 24 throws, and below 0.001 after 37 throws, as
+Figure~\ref{fig:convergence} shows. The second largest eigenvalue of the
+transition matrix has modulus 0.836, which sets that decay rate. A game
+in which each player throws a few dozen times is therefore well into the
+regime where the stationary shares describe the traffic, and the opening
+bunching near Go is a transient of the first few turns only. That finding
+agrees with the early estimate that the limit frequencies are approached
+to within about one percent after twenty turns \cite{ashbishop}. The
+second quantity is the finite horizon experience of a single square.
+Starting from the stationary distribution, the probability that Illinois
+Avenue is rested on at least once in the next ten throws is 29.2
+percent, in the next thirty throws 64.5 percent, and in the next one
+hundred throws 96.8 percent, with an expected 3.2 rests per
+one hundred throws under the pay-at-once policy. The busiest square on the
+board is still absent from most short stretches of play, which is the
+finite sample reality behind every argument about a square that never
+comes up. It comes up exactly as often as it should. It just does not come
+up often.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_convergence.pdf}
+\caption{Total variation distance from the stationary distribution,
+starting from Go, under the pay-at-once policy.}
+\label{fig:convergence}
+\end{figure}
+
+\section{The Rejected Score}\label{sec:rejected}
+End-of-turn occupancy was computed first, on the argument that where a
+token sits between turns is where it is seen, and it was rejected as the
+headline for a reason worth recording. Under the pay-at-once policy the
+end-of-turn occupancy of Illinois Avenue is 3.21 percent of
+turns, close to its per-throw share of 3.19 percent but not equal
+to it, and the ordering of squares by occupancy is not the ordering by
+arrivals. Occupancy discards every arrival that occurs on a doubles throw
+followed by another throw, which is exactly the traffic that charges rent
+and offers purchases. A square can therefore be arrived on frequently and
+occupied rarely at turn end, or the reverse, and a strategy built on
+occupancy would misprice both. The per-throw resting share counts every
+arrival once, the per-turn arrival rate counts every arrival once per
+turn, and either is a defensible headline. Occupancy answers a different
+question, about where tokens wait, and it is reported in this paper only
+where it reconciles a published table. Naming the quantity turned out to
+matter more than computing it, since all three quantities are easy to
+compute once the chain exists and easy to confuse until they are named.
+
+\section{What Could Be Wrong}
+The weakest input is not numerical. The chain is exact for the game as
+modelled, the published checks agree at printed precision, and the stress
+tests show the headline surviving the jail policy axis, heavy dice bias,
+deck order, and removal of the three-doubles rule. The weak point is the
+gap between the game as written and the game as played. House rules are
+common and some of them move traffic. A free parking jackpot changes
+money but not movement, so it leaves every number in this paper intact.
+A rule that doubles rolled to leave jail grant an extra throw does move
+traffic, by 0.003 percentage points on Illinois Avenue in the
+long-stay case, and the published table discussed in the checks appears
+to encode exactly that house convention. Editions differ in card wording,
+and while the movement destinations have been stable in the standard
+edition, a deck missing the Advance to Illinois Avenue card would flip
+the headline outright, as the ablation shows, handing the lead to
+New York Avenue. The flip threshold is therefore not a probability but a
+card. One card out of sixteen in one deck is the difference between
+Illinois Avenue leading and not leading, and any reader whose set has a
+different deck should check that card before quoting the headline. The
+second weak point is the single-token framing. Real games have several
+tokens, and while tokens do not interact mechanically, the jail policy of
+each player responds to the board state, so the preference axis is
+traversed strategically rather than held fixed. The sweep bounds that
+behaviour between its two ends, and the headline survives the whole
+interval, but a precise prediction for a particular game would need the
+policy path, not just the endpoints. The third weak point is that no
+empirical token record was available. The checks validate the model
+against other models of the same rules. They cannot validate the rules
+against the table.
+
+\section{Limitations}
+\begin{itemize}
+\item The model is one token on an empty board. Purchases, rent, trading,
+and bankruptcy do not feed back into movement except through the jail
+policy, which is swept rather than modelled strategically.
+\item Cards are drawn with replacement in the exact chain. The cycling
+deck simulation bounds the error below the reported precision, but a
+short game with a known deck order is a different, conditional problem.
+\item Dice are fair in the headline model. The bias stress test covers
+implausibly large bias, but a specific physical pair of dice could in
+principle be measured and substituted.
+\item The standard United States board and card destinations are used.
+Other editions rename the squares and in some cases alter card text,
+although the movement geometry is generally preserved.
+\item Landing shares are traffic, not value. Whether a square is worth
+its price depends on rent schedules, development costs, and the number of
+opponents, none of which this paper models.
+\end{itemize}
+
+\section{Conclusion}
+Illinois Avenue is the most frequently rested-on purchasable square in
+Monopoly, taking 3.2 percent of throws when players pay to
+leave jail at once and 3.0 percent when they wait for
+doubles, against a uniform benchmark of 2.5 percent. Jail itself is
+busier than any square, the orange group is the busiest colour group, and
+the railroads together outdraw every group. The result is exact for the
+written rules, it survives the whole jail preference axis, and it agrees
+with two independently published tables once each table is read in its own
+unit and under its own jail convention. The mechanism is a stack of three
+effects on one square, namely re-injected jail traffic arriving two
+average throws later, a Chance card that names the square, and an already
+busy stretch of board, and removing the naming card alone is enough to
+hand the lead elsewhere. The one measurement that would most change this
+answer is a logged record of real games, throw by throw, recording each
+token resting square, each card drawn, and each jail decision. The model
+predicts that record in detail, including the per-throw shares, the
+throws per turn, and the jail occupancy split, so a few thousand logged
+throws from ordinary play would test the written rules against the played
+game directly, which is the one comparison this paper could not make. A
+reader with a notebook and a patient table of players could run that test
+in an evening, and the prediction to beat is 3.19 percent for
+Illinois Avenue under pay-at-once play.
+
+\appendices
+\section{Full Board Table}
+Table~\ref{tab:full} lists every square under both jail policies, per
+throw, with the wait-for-doubles column also converted to arrivals per
+turn. Go To Jail has a resting share of exactly zero because every
+arrival there is redirected to jail within the same throw. The Chance
+squares have the smallest resting shares on the board because most cards
+drawn there move the token onward.
+
+\begin{table}[h]
+\caption{Resting Shares for Every Square (Percent)}
+\label{tab:full}\centering\footnotesize
+\input{results/squares_table.tex}
+\end{table}
+
+\section{Reproducing the Results}
+The build script runs the model, redraws the figures from the results
+files, runs the checker, fills every number in this text from the results
+by placeholder substitution, and compiles the PDF. The build fails on any
+leftover placeholder or unused placeholder key, so the prose cannot drift
+from the model. Inputs live in the data directory labelled as sourced or
+assumed. Model outputs live in the results directory as comma separated
+files, including the full square table, the colour group table, the
+ablations, the jail policy sweep, and the convergence curve. The claims
+file lists each sourced claim with its link, the supporting value, the
+date read, and how it was read, so weak sourcing is labelled in the data
+rather than confessed only in the text. The simulation seed is fixed. The
+checker recomputes the stationary distribution by direct linear solve,
+verifies the published table comparisons, and reruns the deck-cycling
+simulation, failing loudly on any disagreement.
+
+\begin{thebibliography}{00}
+\bibitem{ashbishop} R. B. Ash and R. L. Bishop, ``Monopoly as a Markov
+process,'' \emph{Mathematics Magazine}, vol. 45, no. 1, pp. 26--29, 1972.
+\bibitem{stewart} I. Stewart, ``Monopoly revisited,'' \emph{Scientific
+American}, Mathematical Recreations, Oct. 1996, p. 116.
+\bibitem{collins} T. Collins, ``Probabilities in the game of Monopoly,''
+online table of per-throw landing probabilities under short and long jail
+stay. [Online]. Available: \url{http://www.tkcs-collins.com/truman/monopoly/monopoly.shtml}
+\bibitem{midas} ``Appendix A: landing probabilities,'' in \emph{1000 Ways
+to Win Monopoly Games}, Dell, 1975, tables from the Monopoly Information
+and Data Analysis System. [Online]. Available:
+\url{https://www.jeffreylehman.com/pdf_files_collection/1000-ways-appendices.pdf}
+\bibitem{dunbar} S. R. Dunbar, ``The game of Monopoly as a Markov chain,''
+University of Nebraska--Lincoln teaching notes. [Online]. Available:
+\url{https://raw.githubusercontent.com/sdunbarne/MonopolyGame/master/monopoly.html}
+\bibitem{gartland} C. Gartland, H. Burson, and T. Ferguson, ``A Markovian
+exploration of Monopoly,'' University of Illinois, Jun. 27, 2014.
+[Online]. Available:
+\url{https://pi4.math.illinois.edu/wp-content/uploads/2014/10/Gartland-Burson-Ferguson-Markovopoly.pdf}
+\bibitem{rules} ``Monopoly game rules,'' standard edition rules for
+doubles, jail, and card resolution. [Online]. Available:
+\url{https://howtoplayanygame.com/games/monopoly/}
+\bibitem{chancecards} ``Chance,'' Monopoly Wiki, standard United States
+edition card list, including the two nearest railroad cards. [Online].
+Available: \url{https://monopoly.fandom.com/wiki/Chance}
+\end{thebibliography}
+\end{document}
